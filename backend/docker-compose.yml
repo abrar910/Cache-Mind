@@ -1,0 +1,35 @@
+# Full CacheMind Mission Control backend stack: API + Redis + PostgreSQL.
+# `docker compose up` brings the whole thing online with semantic cache + persistence.
+services:
+  backend:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      CACHEMIND_USE_REDIS: "true"
+      CACHEMIND_REDIS_URL: "redis://redis:6379/0"
+      CACHEMIND_USE_POSTGRES: "true"
+      CACHEMIND_POSTGRES_URL: "postgresql+psycopg://cachemind:cachemind@postgres:5432/cachemind"
+      CACHEMIND_USE_SEMANTIC: "true"
+    depends_on:
+      - redis
+      - postgres
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: cachemind
+      POSTGRES_PASSWORD: cachemind
+      POSTGRES_DB: cachemind
+    ports:
+      - "5432:5432"
+    volumes:
+      - cachemind_pg:/var/lib/postgresql/data
+
+volumes:
+  cachemind_pg:

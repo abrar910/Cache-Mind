@@ -1,0 +1,20 @@
+# --- Spine (works on Python 3.14 locally) ---
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+pydantic==2.10.4
+redis==5.2.1
+prometheus-client==0.21.1
+
+# --- Phase 2+ (heavy ML — run these in Docker/Python 3.11) ---
+# Kept here so `pip install -r requirements.txt` inside the 3.11 container is one shot.
+sentence-transformers==3.3.1
+faiss-cpu==1.9.0.post1
+scikit-learn==1.6.0
+lightgbm==4.5.0
+numpy==2.2.1
+pandas==2.2.3
+
+# --- Tooling ---
+locust==2.32.5
+pytest==8.3.4
+httpx==0.28.1

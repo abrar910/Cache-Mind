@@ -1,0 +1,67 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "graphTooltip": 1,
+  "title": "CacheMind — Control Loop",
+  "uid": "cachemind-main",
+  "version": 1,
+  "time": { "from": "now-15m", "to": "now" },
+  "refresh": "5s",
+  "schemaVersion": 39,
+  "tags": ["cachemind"],
+  "templating": { "list": [] },
+  "panels": [
+    {
+      "id": 1, "type": "stat", "title": "Total $ saved (vs baseline)",
+      "gridPos": { "h": 6, "w": 8, "x": 0, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "currencyUSD", "color": { "mode": "fixed", "fixedColor": "green" }, "decimals": 4 }, "overrides": [] },
+      "options": { "colorMode": "value", "graphMode": "area", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "targets": [ { "expr": "cachemind_cost_saved_usd_total", "refId": "A" } ]
+    },
+    {
+      "id": 2, "type": "stat", "title": "Total GPU cost spent",
+      "gridPos": { "h": 6, "w": 8, "x": 8, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "currencyUSD", "color": { "mode": "fixed", "fixedColor": "blue" }, "decimals": 4 }, "overrides": [] },
+      "options": { "colorMode": "value", "graphMode": "area", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "targets": [ { "expr": "cachemind_cost_usd_total", "refId": "A" } ]
+    },
+    {
+      "id": 3, "type": "stat", "title": "Requests / sec",
+      "gridPos": { "h": 6, "w": 8, "x": 16, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "reqps", "color": { "mode": "fixed", "fixedColor": "purple" }, "decimals": 1 }, "overrides": [] },
+      "options": { "colorMode": "value", "graphMode": "area", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "targets": [ { "expr": "sum(rate(cachemind_requests_total[1m]))", "refId": "A" } ]
+    },
+    {
+      "id": 4, "type": "timeseries", "title": "Cache hits by type",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 6 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "custom": { "drawStyle": "line", "fillOpacity": 15, "lineWidth": 2 } }, "overrides": [] },
+      "targets": [ { "expr": "cachemind_cache_hits_total", "legendFormat": "{{type}}", "refId": "A" } ]
+    },
+    {
+      "id": 5, "type": "timeseries", "title": "p95 request latency",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 6 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "s", "custom": { "drawStyle": "line", "fillOpacity": 10, "lineWidth": 2 } }, "overrides": [] },
+      "targets": [ { "expr": "histogram_quantile(0.95, sum(rate(cachemind_latency_seconds_bucket[1m])) by (le))", "legendFormat": "p95", "refId": "A" } ]
+    },
+    {
+      "id": 6, "type": "timeseries", "title": "Pod failure risk",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 14 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "min": 0, "max": 1, "custom": { "drawStyle": "line", "fillOpacity": 10, "lineWidth": 2 }, "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "red", "value": 0.6 } ] } }, "overrides": [] },
+      "targets": [ { "expr": "cachemind_pod_failure_risk", "legendFormat": "{{pod}}", "refId": "A" } ]
+    },
+    {
+      "id": 7, "type": "timeseries", "title": "Pod queue depth",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 14 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "custom": { "drawStyle": "line", "fillOpacity": 10, "lineWidth": 2 } }, "overrides": [] },
+      "targets": [ { "expr": "cachemind_queue_depth", "legendFormat": "{{pod}}", "refId": "A" } ]
+    }
+  ]
+}

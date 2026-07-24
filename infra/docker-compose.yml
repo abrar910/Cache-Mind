@@ -1,0 +1,51 @@
+# Full stack: gateway (Py3.11) + redis + prometheus + grafana.
+# Run from the infra/ dir:  docker compose up --build
+services:
+  gateway:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - USE_REDIS=true
+      - REDIS_URL=redis://redis:6379/0
+      - DASHBOARD_ORIGIN=http://localhost:3000
+    volumes:
+      - ../gateway:/app/gateway   # live code reload during dev
+      - ../ml:/app/ml
+      - ../benchmarks:/app/benchmarks
+      - ../loadtest:/app/loadtest
+      - ../tests:/app/tests
+      - ../data:/app/data         # faiss index persistence
+    depends_on:
+      - redis
+    command: uvicorn gateway.main:app --host 0.0.0.0 --port 8000 --reload
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  prometheus:
+    image: prom/prometheus:latest
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    ports:
+      - "9090:9090"
+    depends_on:
+      - gateway
+
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "3001:3000"               # 3000 is reserved for the Next.js dashboard
+    environment:
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning
+      - ./grafana/dashboards:/var/lib/grafana/dashboards
+    depends_on:
+      - prometheus

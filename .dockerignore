@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+dashboard/node_modules/
+dashboard/.next/
+data/*.index
+data/*.meta.json
+.git/
+*.log
