@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(claude mcp add --transport http 21st https://21st.dev/api/mcp --header \"x-api-key: 21st_sk_eb6a0a9af6d8484cafb07eedbfde18b730cf1d1c447d1098eadf4cfc95074c5e\")"
+    ]
+  }
+}
